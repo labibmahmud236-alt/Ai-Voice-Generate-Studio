@@ -1,0 +1,47 @@
+# Ai Voice Generate Studio — লাবিব মাহমুদ
+
+Bangla voiceover studio for Labib Mahmud's YouTube/Facebook long videos
+([youtube.com/@labibmahmud-s](https://youtube.com/@labibmahmud-s)).
+
+Built 2026-12-25 by analyzing the voice of **all 14 long videos** on the
+channel (186 minutes): narrator character, pitch and expressive range, pace
+(≈141 words/min), pauses, and the beat-by-beat emotion curve — suspense hook
+→ warm intro → clear facts → curious questions → serious warnings → firm
+chapter summaries → direct advice. The skill turns any script Labib provides
+into a voiceover in that same character, rendered beat by beat (never one
+flat pass), with measured silence gaps and loudness mastering.
+
+## Layout
+
+- `.agents/skills/labib-voice-studio/SKILL.md` — the skill: rules + workflow
+- `.agents/skills/labib-voice-studio/references/voice-bible.md` — measured
+  voice character, targets, candidate voices, director prompt
+- `.agents/skills/labib-voice-studio/references/emotion-map.md` — tone,
+  pitch, speed and pause per beat (+ audio-tag export for other engines)
+- `.agents/skills/labib-voice-studio/references/pronunciation.md` — English
+  terms, numbers, names as spoken Bangla
+- `.agents/skills/labib-voice-studio/references/channel-analysis-2026-12-25.md`
+  — evidence: per-video measurements for the 14 long videos
+- `.agents/skills/labib-voice-studio/scripts/prepare_script.py` — beat-map a
+  script into render chunks
+- `.agents/skills/labib-voice-studio/scripts/generate_voice.py` — generate
+  the voiceover (Muse TTS, Bangla), beat by beat
+- `.agents/skills/labib-voice-studio/scripts/analyze_voice.py` — measure any
+  new voice reference (pitch, range, pauses) before adding it
+
+## Use
+
+Give Muse a script and say **"ভয়েস বানাও"**. Or directly:
+
+```sh
+python3 .agents/skills/labib-voice-studio/scripts/prepare_script.py script.txt
+python3 .agents/skills/labib-voice-studio/scripts/generate_voice.py script.txt --out voice.mp3
+```
+
+New voice references Labib sends get analyzed, appended to the voice bible's
+reference log (versioned, never overwritten), and — if they imply a new TTS
+voice — compared on the standard sample line for his ear pick.
+
+Note: this is a style/character match, not an exact voice clone. Channel
+audio and full transcripts are not stored in this public repo; analysis
+summaries and metrics only.

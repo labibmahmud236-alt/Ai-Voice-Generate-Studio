@@ -1,0 +1,12 @@
+# Reference audio / transcripts stay private, never in this public repo
+*.mp3
+*.wav
+*.m4a
+*.webm
+*.mp4
+*.vtt
+*.srt
+audio/
+subs/
+transcripts/
+__pycache__/
