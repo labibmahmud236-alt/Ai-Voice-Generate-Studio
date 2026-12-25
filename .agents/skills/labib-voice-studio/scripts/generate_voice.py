@@ -11,9 +11,9 @@ loudness-masters. Never one flat pass — see ../SKILL.md.
 Default voice is the provisional #1 from references/voice-bible.md until
 Labib locks his pick by ear.
 """
-import argparse, os, subprocess, sys, tempfile, shutil
+import argparse, os, re, subprocess, sys, tempfile, shutil
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from prepare_script import plan, BEAT_SPEED
+from prepare_script import plan, BEAT_SPEED, split_sentences
 
 # Tone x category matrix, locked by Labib 2026-12-25.
 # See references/voice-matrix.md for the selection ritual: the agent must
@@ -43,6 +43,53 @@ def run(cmd, **kw):
         raise RuntimeError(f"{cmd[0]} failed: {r.stderr[-800:] or r.stdout[-800:]}")
     return r
 
+PRONUNCIATION = [  # references/pronunciation.md; longest first
+    ("Family Link", "ফ্যামিলি লিংক"), ("SynthID Detector", "সিন্থআইডি ডিটেক্টর"),
+    ("SynthID", "সিন্থআইডি"), ("OpenAI", "ওপেনএআই"), ("ChatGPT", "চ্যাটজিপিটি"),
+    ("SpaceX", "স্পেসএক্স"), ("YouTube", "ইউটিউব"), ("Facebook", "ফেসবুক"),
+    ("TikTok", "টিকটক"), ("Gemini", "জেমিনি"), ("Google", "গুগল"),
+    ("Grok", "গ্রক"), ("xAI", "এক্সএআই"), ("ISPR", "আইএসপিআর"),
+    ("AFP", "এএফপি"), ("FTC", "এফটিসি"), ("COPPA", "কপা"),
+    ("Claude", "ক্লড"), ("Hi,", "হাই,"), ("AI", "এআই"),
+]
+def pronounce(text):
+    for en, bn in PRONUNCIATION:
+        text = text.replace(en, bn)
+    return text
+
+# ElevenLabs-style [tag] paragraphs in Labib's script packages are delivery
+# direction: strip them from speech, map to speed/gap per paragraph.
+TAG_SPEED = [("sensitive", -8), ("serious", -6), ("summary", -4),
+             ("thoughtful", -4), ("caring", -4), ("warm greeting", -4),
+             ("emphasis", -2), ("balanced", -2), ("curious", 2),
+             ("steady", 2), ("explanation", 2), ("friendly", 0),
+             ("instructive", 0)]
+TAG_GAP = [("summary", 0.9), ("sensitive", 0.8), ("serious", 0.7),
+           ("emphasis", 0.7), ("warm greeting", 0.6), ("friendly", 0.6)]
+
+def tagged_plan(text, base_speed):
+    """Chunks from [tag] paragraphs; None if the script has no tags."""
+    paras = re.findall(r"\[(.*?)\]\s*([^\[]+)", text, re.S)
+    if len(paras) < 3:
+        return None
+    chunks = []
+    for tag, body in paras:
+        tag = tag.strip().lower()
+        adj = next((v for k, v in TAG_SPEED if k in tag), 0)
+        gap = next((v for k, v in TAG_GAP if k in tag), 0.55)
+        sentences = split_sentences(pronounce(body.strip()))
+        groups = []
+        for sent in sentences:
+            if groups and len(groups[-1]) + 1 + len(sent) <= 320:
+                groups[-1] += " " + sent
+            else:
+                groups.append(sent)
+        for i, g in enumerate(groups):
+            chunks.append({"beat": tag, "text": g,
+                           "speed": base_speed + adj,
+                           "gap_after": gap if i == len(groups) - 1 else 0.35})
+    return chunks
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("script")
@@ -58,14 +105,23 @@ def main():
                     help="fact-beat speed anchor; other beats offset from it")
     ap.add_argument("--lufs", type=float, default=-16.0)
     ap.add_argument("--keep-chunks", default=None)
+    ap.add_argument("--dry-run", action="store_true",
+                    help="print the chunk plan and exit")
     a = ap.parse_args()
 
     text = open(a.script, encoding="utf-8").read()
-    chunks = plan(text)
+    chunks = tagged_plan(text, 114) or [
+        {**c, "text": pronounce(c["text"])} for c in plan(text)]
     voice = a.voice or VOICE_MATRIX[(a.category, a.tone)]
+    if a.dry_run:
+        for i, c in enumerate(chunks, 1):
+            print(f"{i:02d}. [{c['beat']} speed~{c['speed']} gap {c['gap_after']}s] {c['text'][:90]}")
+        print(f"{len(chunks)} chunks")
+        return
     # beat speeds anchored at base 110; Tone 2 heavier = slower, youth
     # quicker, elderly slower (references/voice-matrix.md)
-    offset = (a.base_speed - 110) + CATEGORY_SPEED[a.category] + (-4 if a.tone == 2 else 0)
+    anchor = 114 if tagged_plan(text, 114) else 110
+    offset = (a.base_speed - anchor) + CATEGORY_SPEED[a.category] + (-4 if a.tone == 2 else 0)
     work = a.keep_chunks or tempfile.mkdtemp(prefix="labib-voice-")
     os.makedirs(work, exist_ok=True)
     print(f"tone {a.tone} + {a.category}: {len(text.split())} words, "
