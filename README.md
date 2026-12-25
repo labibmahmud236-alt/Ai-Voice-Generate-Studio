@@ -14,6 +14,8 @@ flat pass), with measured silence gaps and loudness mastering.
 ## Layout
 
 - `.agents/skills/labib-voice-studio/SKILL.md` — the skill: rules + workflow
+- `.agents/skills/labib-voice-studio/references/voice-matrix.md` — locked
+  tones, 6 voice categories, selection ritual
 - `.agents/skills/labib-voice-studio/references/voice-bible.md` — measured
   voice character, targets, candidate voices, director prompt
 - `.agents/skills/labib-voice-studio/references/emotion-map.md` — tone,
@@ -29,13 +31,29 @@ flat pass), with measured silence gaps and loudness mastering.
 - `.agents/skills/labib-voice-studio/scripts/analyze_voice.py` — measure any
   new voice reference (pitch, range, pauses) before adding it
 
+## Selection system (Labib's design)
+
+Generation never starts immediately. Two steps first:
+
+1. **Tone** — Tone 1 গভীর শান্ত কণ্ঠ / Tone 2 সবচেয়ে গভীর ভারী কণ্ঠ
+   (both locked by Labib from samples, 2026-12-25). User hears both
+   samples and picks one.
+2. **Voice category** — ছেলে/মেয়ে × যুবক-যুবতী (18–24) / মধ্যবয়সী
+   (25–40) / বৃদ্ধ-বৃদ্ধা (55+). Six categories, each with a matched
+   voice for both tones (12-cell matrix in
+   `.agents/skills/labib-voice-studio/references/voice-matrix.md`).
+
+Only after both picks does generation start. If the user pre-specifies
+both ("Tone 2, মেয়ে মধ্যবয়সী কণ্ঠে বানাও"), it goes straight to work.
+
 ## Use
 
-Give Muse a script and say **"ভয়েস বানাও"**. Or directly:
+Give Muse a script and say **"ভয়েস বানাও"** — it will ask tone, then
+category, then generate. Or directly:
 
 ```sh
 python3 .agents/skills/labib-voice-studio/scripts/prepare_script.py script.txt
-python3 .agents/skills/labib-voice-studio/scripts/generate_voice.py script.txt --out voice.mp3
+python3 .agents/skills/labib-voice-studio/scripts/generate_voice.py script.txt --out voice.mp3 --tone 2 --category female-middle
 ```
 
 New voice references Labib sends get analyzed, appended to the voice bible's

@@ -15,7 +15,26 @@ import argparse, os, subprocess, sys, tempfile, shutil
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from prepare_script import plan, BEAT_SPEED
 
-DEFAULT_VOICE = "avocado_v2:vd3_vd2_r8_rep1k_0369_v068_28k_g5k"  # Settled Lamppost
+# Tone x category matrix, locked by Labib 2026-12-25.
+# See references/voice-matrix.md for the selection ritual: the agent must
+# ask tone first, then category, and only then generate.
+VOICE_MATRIX = {
+    ("male-youth", 1): "avocado_v2:qvd_02767",
+    ("male-youth", 2): "avocado_v2:vd2_r82_rep5k_0718_v068_28k_g5k",
+    ("male-middle", 1): "avocado_v2:vd3_vd2_r8_rep1k_0369_v068_28k_g5k",
+    ("male-middle", 2): "avocado_v2:vd2_r8_rep1k_0681_v068_28k_g5k",
+    ("male-elderly", 1): "avocado_v2:TruthTeller",
+    ("male-elderly", 2): "avocado_v2:qvd_02331",
+    ("female-youth", 1): "avocado_v2:vdc_16748",
+    ("female-youth", 2): "avocado_v2:vd2_r8_rep500_0128_v068_28k_g5k",
+    ("female-middle", 1): "avocado_v2:vd3_vd2_r8_rep5k_2803_v068_28k_g5k",
+    ("female-middle", 2): "avocado_v2:vdc_6534",
+    ("female-elderly", 1): "avocado_v2:myrtle",
+    ("female-elderly", 2): "avocado_v2:vd3_qvd_03269",
+}
+CATEGORY_SPEED = {"male-youth": 4, "female-youth": 4, "male-middle": 0,
+                  "female-middle": 0, "male-elderly": -8, "female-elderly": -8}
+DEFAULT_VOICE = VOICE_MATRIX[("male-middle", 1)]
 TTS = "/opt/hatch/bin/tts"
 
 def run(cmd, **kw):
@@ -28,7 +47,13 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("script")
     ap.add_argument("--out", required=True)
-    ap.add_argument("--voice", default=DEFAULT_VOICE)
+    ap.add_argument("--tone", type=int, choices=[1, 2], default=1,
+                    help="1 = deep calm, 2 = deepest heavy (Labib's locked tones)")
+    ap.add_argument("--category", default="male-middle",
+                    choices=sorted(CATEGORY_SPEED),
+                    help="voice age/gender category")
+    ap.add_argument("--voice", default=None,
+                    help="explicit voice ID override (skips the matrix)")
     ap.add_argument("--base-speed", type=int, default=118,
                     help="fact-beat speed anchor; other beats offset from it")
     ap.add_argument("--lufs", type=float, default=-16.0)
@@ -37,16 +62,20 @@ def main():
 
     text = open(a.script, encoding="utf-8").read()
     chunks = plan(text)
-    offset = a.base_speed - 110  # beat speeds are anchored at base 110
+    voice = a.voice or VOICE_MATRIX[(a.category, a.tone)]
+    # beat speeds anchored at base 110; Tone 2 heavier = slower, youth
+    # quicker, elderly slower (references/voice-matrix.md)
+    offset = (a.base_speed - 110) + CATEGORY_SPEED[a.category] + (-4 if a.tone == 2 else 0)
     work = a.keep_chunks or tempfile.mkdtemp(prefix="labib-voice-")
     os.makedirs(work, exist_ok=True)
-    print(f"{len(text.split())} words, {len(chunks)} chunks -> {work}", file=sys.stderr)
+    print(f"tone {a.tone} + {a.category}: {len(text.split())} words, "
+          f"{len(chunks)} chunks -> {work}", file=sys.stderr)
 
     parts = []
     for i, c in enumerate(chunks):
         speed = max(80, min(140, c["speed"] + offset))
         mp3 = os.path.join(work, f"chunk_{i:03d}_{c['beat']}.mp3")
-        run([TTS, "speak", "--voice", a.voice, "--language", "bn",
+        run([TTS, "speak", "--voice", voice, "--language", "bn",
              "--speed", str(speed), "--output", mp3, "--text-stdin"],
             input=c["text"])
         wav = mp3.replace(".mp3", ".wav")

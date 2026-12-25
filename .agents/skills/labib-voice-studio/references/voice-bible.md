@@ -68,8 +68,8 @@ language `bn`, speed 105. Channel targets: F0 median 130–145, range
 
 | Candidate | Voice ID (agent use) | F0 med | p10–p90 | Range | Centroid | Verdict |
 |---|---|---|---|---|---|---|
-| Settled Lamppost — Indian, mid, calm | `avocado_v2:vd3_vd2_r8_rep1k_0369_v068_28k_g5k` | 145 | 108–219 | 12.2 st | 972 | **Provisional #1** — closest pitch + range |
-| Cautious Harbor — Indian, deep, resonant | `avocado_v2:vd2_r8_rep1k_0681_v068_28k_g5k` | 131 | 86–218 | 16.0 st | 887 | #2 — deepest/warmest, very expressive |
+| Settled Lamppost — Indian, mid, calm | `avocado_v2:vd3_vd2_r8_rep1k_0369_v068_28k_g5k` | 145 | 108–219 | 12.2 st | 972 | **Tone 1 locked by Labib** (গভীর শান্ত) |
+| Cautious Harbor — Indian, deep, resonant | `avocado_v2:vd2_r8_rep1k_0681_v068_28k_g5k` | 131 | 86–218 | 16.0 st | 887 | **Tone 2 locked by Labib** (সবচেয়ে গভীর ভারী) |
 | Astonished Bell — Indian, smooth, seasoned | `avocado_v2:vd2_r82_rep5k_0740_v068_28k_g5k` | 142 | 114–197 | 9.4 st | 938 | #3 — smooth, slightly narrower range |
 | Solemn Pillar — American, resonant, warm | `avocado_v2:vdc_5723` | 126 | 107–175 | 8.6 st | 712 | warm but flatter |
 | Helio — American, gentle, friendly | `avocado_v2:MAI_03` | 113 | 90–171 | 11.0 st | 1035 | too light/bright |
@@ -80,10 +80,12 @@ At speed 105 all candidates ran ≈128–133 wpm on the sample. Beat-by-beat
 renders at base speed 118 measured 128–135 wpm on this beat-dense sample
 (many directed pauses); long-form chunks with several sentences land closer
 to the channel's ≈141 wpm. Final sample F0 medians: #1 146 Hz, #2 123 Hz,
-#3 146 Hz, ranges 10.4–15.2 semitones. **Final pick is Labib's, by ear** —
-samples of the top 3 were sent 2026-12-25. When he picks, replace
-"Provisional #1" with the locked voice here, in SKILL.md, and in memory.
-Never refer to voice IDs when talking to Labib; use the description/name.
+#3 146 Hz, ranges 10.4–15.2 semitones. **Labib's pick (2026-12-25): keep
+BOTH #1 and #2 as Tone 1 (গভীর শান্ত) and Tone 2 (সবচেয়ে গভীর ভারী)**;
+#3 dropped. He added the two-step selection system (tone first, then
+ছেলে/মেয়ে × যুবক/মধ্যবয়সী/বৃদ্ধ category) — full matrix and ritual in
+`voice-matrix.md`. Never refer to voice IDs when talking to Labib; use the
+description/name.
 
 ### Sample line (for comparing any future candidate)
 > ভাবুন তো, একটা যন্ত্র নিজে নিজে সিদ্ধান্ত নিচ্ছে, আর মানুষ শুধু তাকিয়ে
@@ -113,5 +115,10 @@ Paste with the script when generating outside Muse:
   2026-12-23, 186 min. One consistent narrator character across all 14;
   no voice change between videos. Plus 2 clean generated voiceovers Labib
   sent (2026-12-25), same character, slightly lower pitch without the mix.
-  Targets above set from this corpus. Awaiting: Labib's ear pick among the
-  top-3 Muse TTS candidates; more references he plans to send.
+  Targets above set from this corpus.
+- **2026-12-25 — Tones locked + selection system.** Labib picked Sample 1
+  (গভীর শান্ত) and Sample 2 (সবচেয়ে গভীর ভারী) to keep both, and designed
+  the ritual: script → tone samples → user picks tone → user picks voice
+  category (ছেলে/মেয়ে × যুবক 18–24 / মধ্যবয়সী 25–40 / বৃদ্ধ 55+) → only
+  then generate. 12-cell matrix voices measured and set in
+  `voice-matrix.md`. More references he plans to send will be appended here.

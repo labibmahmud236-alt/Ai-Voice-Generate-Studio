@@ -1,7 +1,7 @@
 ---
 name: labib-voice-studio
 description: Generate Bangla voiceover for Labib Mahmud's YouTube/Facebook long videos in the tone, pace, pauses and emotion pattern measured from his channel's long videos. Use whenever Labib gives a script and says "ভয়েস বানাও", asks for narration/voiceover in his channel voice, or sends a new voice reference to add to this studio.
-version: 1.0.0
+version: 1.1.0
 updated: 2026-12-25
 ---
 
@@ -14,6 +14,8 @@ plain generation does not hold human emotion and does not change tone where the
 script changes tone. This skill exists to fix exactly that.
 
 Read before every generation:
+- `references/voice-matrix.md` — Labib's locked tones + 6 voice categories
+  + the mandatory two-step selection ritual
 - `references/voice-bible.md` — measured voice character + numbers
 - `references/emotion-map.md` — beat-by-beat tone/speed/pause table
 - `references/pronunciation.md` — English terms, numbers, names in Bangla speech
@@ -37,6 +39,18 @@ emotion curve, in the closest voice he has approved by ear.
 
 ## Non-negotiable rules
 
+0. **Selection before generation (Labib's system, 2026-12-25).** When a
+   user gives a script and asks for voice, do NOT start generating.
+   Step 1: send both tone samples — Tone 1 গভীর শান্ত, Tone 2 সবচেয়ে
+   গভীর ভারী (the two tones Labib locked; Sample 3 is not offered) — and
+   let the user pick. Step 2: only then ask the voice category —
+   ছেলে/মেয়ে × যুবক-যুবতী (18–24) / মধ্যবয়সী (25–40) / বৃদ্ধ-বৃদ্ধা
+   (55+), six options, never assumed from name/profile. Step 3: only
+   after both picks, generate from the tone × category matrix in
+   `references/voice-matrix.md`. Shortcuts only when the user
+   pre-specifies both, or says "আগেরটাই" (reuse recorded pick); if they
+   specify one, ask only the other. Labib's "আমার চ্যানেলের ভয়েসে" =
+   ছেলে মধ্যবয়সী, tone still asked unless named.
 1. **Never render a long script in one flat pass.** Split into emotional
    beats (hook / intro / fact / question / warning / number reveal / summary /
    advice / closing), render beat by beat at beat-specific speed, and join
@@ -103,9 +117,9 @@ the director — you are.
 
 ### 3. Render beat by beat
 In Muse, synthesis is `/opt/hatch/bin/tts speak --language bn` (see the
-spoken-audio skill). Approved/candidate voices and their measured fit are in
-`references/voice-bible.md`. Until Labib locks a voice by ear, use the
-provisional #1 and say so.
+spoken-audio skill). The voice comes from the tone × category matrix in
+`references/voice-matrix.md` (Labib locked Tone 1 + Tone 2 on 2026-12-25;
+ছেলে মধ্যবয়সী Tone 1/2 are the exact samples he approved).
 
 Speed per beat (tts `--speed`, base 100; calibrate so finished pace lands
 135–150 wpm — beat-dense sample measured 128–135 wpm at base 118; long-form chunks land closer to 141):
@@ -126,8 +140,8 @@ Speed per beat (tts `--speed`, base 100; calibrate so finished pace lands
 loudness in one run:
 
 ```sh
-python3 scripts/generate_voice.py script.txt --out voice.mp3
-python3 scripts/generate_voice.py script.txt --out voice.mp3 --voice <id> --base-speed 118
+python3 scripts/generate_voice.py script.txt --out voice.mp3 --tone 2 --category female-middle
+python3 scripts/generate_voice.py script.txt --out voice.mp3 --tone 1 --category male-middle
 ```
 
 Outside Muse (ElevenLabs / Gemini TTS / other), export the same beat map as
@@ -183,6 +197,10 @@ workflow (samples of both styles first) is separate.
    later pushes on his word, same as the video studio repo).
 
 ## Versioning
+- v1.1.0 (2026-12-25): Labib locked Tone 1 (গভীর শান্ত) + Tone 2 (সবচেয়ে
+  গভীর ভারী); added the mandatory two-step selection ritual (tone first,
+  then ছেলে/মেয়ে × যুবক/মধ্যবয়সী/বৃদ্ধ category) and the 2×6 voice matrix
+  with measured candidate voices for every cell.
 - v1.0.0 (2026-12-25): built from all 14 long videos on
   youtube.com/@labibmahmud-s (186 minutes, 2026-11-29 → 2026-12-23) plus the
   clean generated voiceovers Labib had sent. Candidate TTS voices measured;

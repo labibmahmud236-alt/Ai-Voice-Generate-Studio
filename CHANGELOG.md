@@ -1,5 +1,14 @@
 # Changelog
 
+## v1.1.0 — 2026-12-25
+- Labib locked BOTH Tone 1 (গভীর শান্ত কণ্ঠ) and Tone 2 (সবচেয়ে গভীর
+  ভারী কণ্ঠ); Sample 3 dropped.
+- Mandatory two-step selection ritual: script → tone samples → pick tone →
+  pick voice category (ছেলে/মেয়ে × যুবক 18–24 / মধ্যবয়সী 25–40 /
+  বৃদ্ধ 55+) → only then generate. Pre-specifying both skips the questions.
+- 2×6 voice matrix: measured candidate voice for every tone × category
+  cell; generate_voice.py takes --tone and --category.
+
 ## v1.0.0 — 2026-12-25
 - Studio created from analysis of all 14 long videos on
   youtube.com/@labibmahmud-s (186 min, 2026-11-29 → 2026-12-23) plus clean
