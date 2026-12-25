@@ -44,6 +44,10 @@ def run(cmd, **kw):
     return r
 
 PRONUNCIATION = [  # references/pronunciation.md; longest first
+    ("DesignArena", "ডিজাইন অ্যারেনা"), ("Intelligence", "ইন্টেলিজেন্স"),
+    ("Anthropic", "অ্যানথ্রপিক"), ("GPT-6.3 Astra", "জিপিটি সিক্স পয়েন্ট থ্রি অ্যাস্ট্রা"),
+    ("Gemini 4 Neon", "জেমিনি ফোর নিয়ন"), ("Claude Opus 5.5", "ক্লড ওপাস ফাইভ পয়েন্ট ফাইভ"),
+    ("METR", "মেটার"), ("RID", "আরআইডি"), ("Astra", "অ্যাস্ট্রা"),
     ("Family Link", "ফ্যামিলি লিংক"), ("SynthID Detector", "সিন্থআইডি ডিটেক্টর"),
     ("SynthID", "সিন্থআইডি"), ("OpenAI", "ওপেনএআই"), ("ChatGPT", "চ্যাটজিপিটি"),
     ("SpaceX", "স্পেসএক্স"), ("YouTube", "ইউটিউব"), ("Facebook", "ফেসবুক"),
